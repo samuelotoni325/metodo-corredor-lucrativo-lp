@@ -287,10 +287,19 @@ fbq('init','1639278147152508');fbq('track','PageView');
 <script>
   // Link do checkout da Cakto (R$ 297). Enquanto estiver vazio, os botões rolam até a oferta.
   const CHECKOUT_URL = "";
+  const PRODUTO = { content_name: "Método Corredor Lucrativo", content_ids: ["metodo-corredor-lucrativo"], content_type: "product", value: 297, currency: "BRL" };
   document.querySelectorAll(".js-checkout").forEach(a => {
     if (CHECKOUT_URL) a.href = CHECKOUT_URL;
-    a.addEventListener("click", () => window.fbq && fbq("track", "InitiateCheckout"));
+    a.addEventListener("click", () => window.fbq && fbq("track", "InitiateCheckout", PRODUTO));
   });
+  // ViewContent quando a pessoa chega na oferta (uma vez por visita)
+  const oferta = document.querySelector("#oferta");
+  if (oferta) {
+    const ob = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { window.fbq && fbq("track", "ViewContent", PRODUTO); ob.disconnect(); }
+    }, { threshold: 0.4 });
+    ob.observe(oferta);
+  }
   const sticky = document.querySelector(".sticky");
   new IntersectionObserver(([e]) => sticky.classList.toggle("on", !e.isIntersecting)).observe(document.querySelector(".hero"));
 </script>
